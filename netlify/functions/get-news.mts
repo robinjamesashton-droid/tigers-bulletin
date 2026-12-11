@@ -27,8 +27,32 @@ function extractTag(xml: string, tag: string): string {
   return content.trim();
 }
 
+const NAMED_ENTITIES: Record<string, number> = {
+  amp: 38, apos: 39, quot: 34, lt: 60, gt: 62, nbsp: 32,
+  lsquo: 8216, rsquo: 8217, ldquo: 8220, rdquo: 8221,
+  ndash: 8211, mdash: 8212, hellip: 8230, pound: 163,
+};
+
+function decodeOnce(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
+    if (code.charAt(0) === "#") {
+      const isHex = code.charAt(1).toLowerCase() === "x";
+      const num = parseInt(code.slice(isHex ? 2 : 1), isHex ? 16 : 10);
+      if (!isNaN(num) && num > 0 && num < 0x110000) return String.fromCodePoint(num);
+      return whole;
+    }
+    const named = NAMED_ENTITIES[code.toLowerCase()];
+    return named !== undefined ? String.fromCodePoint(named) : whole;
+  });
+}
+
+function decodeEntities(text: string): string {
+  // Run twice because some feeds double-encode (for example &amp;apos;).
+  return decodeOnce(decodeOnce(text));
+}
+
 function stripHtml(text: string): string {
-  return text.replace(/<[^>]*>/g, "").trim();
+  return decodeEntities(text.replace(/<[^>]*>/g, "")).trim();
 }
 
 function formatDate(d: Date): string {
