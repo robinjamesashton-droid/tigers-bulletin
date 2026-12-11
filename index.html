@@ -253,7 +253,7 @@
       const summary = escapeHtml(s.summary || '');
       const url = s.url ? String(s.url) : '';
       const safeUrl = /^https?:\/\//i.test(url) ? url : '';
-      return '<article class="card">' +
+      return (s.source === 'Hull City Official' ? '<article class="card" style="background:#fff1c7;border-left-width:12px;">' : '<article class="card">') +
         '<div class="card-meta"><span class="source">' + source + '</span><span class="date">' + date + '</span></div>' +
         '<h2>' + headline + '</h2>' +
         '<p>' + summary + '</p>' +
